@@ -5,14 +5,14 @@
 Network Inventory YANG                                             B. Wu
 Internet-Draft                                                    Huawei
 Intended status: Standards Track                              S. Belotti
-Expires: 15 May 2027                                               Nokia
+Expires: 3 July 2027                                               Nokia
                                                           J.-F. Bouquier
                                                                 Vodafone
                                                             F. Peruzzini
                                                                 FiberCop
                                                                P. Bedard
                                                                    Cisco
-                                                        11 November 2026
+                                                        30 December 2026
 
 
             A YANG Data Model for Network Inventory Location
@@ -51,7 +51,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 15 May 2027.
+   This Internet-Draft will expire on 3 July 2027.
 
 Copyright Notice
 
@@ -381,7 +381,7 @@ Table of Contents
    The "ietf-ni-location" module uses types defined in [RFC9911],
    [RFC9179], and [I-D.ietf-ivy-network-inventory-yang].
 
-   <CODE BEGINS> file "ietf-ni-location@2026-07-06.yang"
+   <CODE BEGINS> file "ietf-ni-location@2026-11-06.yang"
    module ietf-ni-location {
      yang-version 1.1;
      namespace "urn:ietf:params:xml:ns:yang:ietf-ni-location";
@@ -835,12 +835,12 @@ Table of Contents
 9.1.  Normative References
 
    [I-D.ietf-ivy-network-inventory-yang]
-              Yu, C., Belotti, S., Bouquier, J., Peruzzini, F., and P.
-              Bedard, "A Base YANG Data Model for Network Inventory",
-              Work in Progress, Internet-Draft, draft-ietf-ivy-network-
-              inventory-yang-20, 29 September 2026,
+              Yu, C., Belotti, S., Bouquier, J., Peruzzini, F., Bedard,
+              P., and I. Busi, "A Base YANG Data Model for Network
+              Inventory", Work in Progress, Internet-Draft, draft-ietf-
+              ivy-network-inventory-yang-22, 10 December 2026,
               <https://datatracker.ietf.org/doc/html/draft-ietf-ivy-
-              network-inventory-yang-20>.
+              network-inventory-yang-22>.
 
    [RFC3688]  Mealling, M., "The IETF XML Registry", BCP 81, RFC 3688,
               DOI 10.17487/RFC3688, January 2004,
