@@ -1,0 +1,1193 @@
+
+
+
+
+Network Inventory YANG                                             B. Wu
+Internet-Draft                                                    Huawei
+Intended status: Standards Track                              S. Belotti
+Expires: 3 July 2027                                               Nokia
+                                                          J.-F. Bouquier
+                                                                Vodafone
+                                                            F. Peruzzini
+                                                                FiberCop
+                                                               P. Bedard
+                                                                   Cisco
+                                                        30 December 2026
+
+
+            A YANG Data Model for Network Inventory Location
+            draft-ietf-ivy-network-inventory-location-latest
+
+Abstract
+
+   This document defines a YANG data model for Network Inventory
+   location (e.g., site, room, rack, geo-location data), which provides
+   location information with different granularity levels for
+   inventoried network elements.
+
+Discussion Venues
+
+   This note is to be removed before publishing as an RFC.
+
+   Discussion of this document takes place on the Network Inventory YANG
+   Working Group mailing list (inventory-yang@ietf.org), which is
+   archived at https://mailarchive.ietf.org/arch/browse/inventory-yang/.
+
+   Source for this draft and an issue tracker can be found at
+   https://github.com/ietf-ivy-wg/network-inventory-location.
+
+Status of This Memo
+
+   This Internet-Draft is submitted in full conformance with the
+   provisions of BCP 78 and BCP 79.
+
+   Internet-Drafts are working documents of the Internet Engineering
+   Task Force (IETF).  Note that other groups may also distribute
+   working documents as Internet-Drafts.  The list of current Internet-
+   Drafts is at https://datatracker.ietf.org/drafts/current/.
+
+   Internet-Drafts are draft documents valid for a maximum of six months
+   and may be updated, replaced, or obsoleted by other documents at any
+   time.  It is inappropriate to use Internet-Drafts as reference
+   material or to cite them other than as "work in progress."
+
+   This Internet-Draft will expire on 3 July 2027.
+
+Copyright Notice
+
+   Copyright (c) 2026 IETF Trust and the persons identified as the
+   document authors.  All rights reserved.
+
+   This document is subject to BCP 78 and the IETF Trust's Legal
+   Provisions Relating to IETF Documents (https://trustee.ietf.org/
+   license-info) in effect on the date of publication of this document.
+   Please review these documents carefully, as they describe your rights
+   and restrictions with respect to this document.  Code Components
+   extracted from this document must include Revised BSD License text as
+   described in Section 4.e of the Trust Legal Provisions and are
+   provided without warranty as described in the Revised BSD License.
+
+Table of Contents
+
+   1.  Introduction
+     1.1.  Editorial Note (To be removed by RFC Editor)
+     1.2.  Terminology and Notations
+   2.  Hierarchical Locations of Network Inventory
+   3.  Rack
+   4.  Network Inventory Location Tree
+   5.  YANG Data model for Network Inventory Location
+   6.  Operational Considerations
+   7.  Security Considerations
+   8.  IANA Considerations
+   9.  References
+     9.1.  Normative References
+     9.2.  Informative References
+   Appendix A.  Examples
+     A.1.  Non-Rack Deployment: Access Point
+     A.2.  Distributed Multi-Chassis Network Element
+   Acknowledgments
+   Contributors
+   Authors' Addresses
+
+1.  Introduction
+
+   Network Elements (NEs) can be grouped by location to provide more
+   information for network planning, deployment, and maintenance.  For
+   example, location information enables operators to rapidly locate
+   problematic NEs, optimize resource usage, and perform capacity
+   forecasting.  The location may describe outdoor or indoor placements:
+   indoor hierarchies include sites, buildings, equipment rooms.  Racks
+   are separate physical mounting containers that are associated with a
+   location.  Outdoor locations include mounting infrastructure such as
+   poles and walls.
+
+   This document defines a YANG data model for physical location records
+   in the network inventory.  The model captures containment hierarchy
+   information, along with optional postal addresses and geo-location
+   data (geographic coordinates).  It extends the base network inventory
+   model in [I-D.ietf-ivy-network-inventory-yang] to attach physical
+   placement context to managed inventory items.
+
+   The Network Inventory location model is classified as a network model
+   (Section 3.5.1 of [RFC9907]).
+
+   The model provides a read-only view of location data maintained by an
+   authoritative management system, covering physical location entities
+   (sites, rooms, racks), NEs, and hardware components physically
+   deployed in the live network.  It captures the current known
+   placement state; NEs, racks, and location containers are not assumed
+   to be permanently fixed and may be relocated.  Warehouse spares,
+   inactive assets, and planned but undeployed sites are out of scope.
+   Details on the source and update semantics of location records are
+   provided in Section 6.
+
+1.1.  Editorial Note (To be removed by RFC Editor)
+
+   Note to the RFC Editor: This section is to be removed prior to
+   publication.
+
+   This document contains placeholder values that need to be replaced
+   with finalized values at the time of publication.  This note
+   summarizes all of the substitutions that are needed.
+
+   Please apply the following replacements:
+
+   *  XXXX --> the assigned RFC number for this document
+
+   *  AAAA --> the assigned RFC number for
+      [I-D.ietf-ivy-network-inventory-yang]
+
+1.2.  Terminology and Notations
+
+   The following terms are defined in [RFC7950] and are not redefined
+   here:
+
+   *  server
+
+   *  augment
+
+   *  data model
+
+   *  data node
+
+   Also, this document uses terms defined in Section 2.2 of
+   [I-D.ietf-ivy-network-inventory-yang], specifically:
+
+   *  Network Inventory
+
+   *  Network Element
+
+   *  Component
+
+   *  Chassis
+
+   The tree diagram used in this document follows the notation defined
+   in [RFC8340].
+
+   Some examples in this document contain long lines that may be folded,
+   as described in [RFC8792].
+
+2.  Hierarchical Locations of Network Inventory
+
+   The "location" list is generalized to support a variety of geographic
+   location types, such as sites, buildings, and equipment rooms.
+
+   A site represents a general geographic location to group a set of
+   NEs, inventory components, racks, and buildings.  A room is a
+   facility, a space for network elements and other equipment (such as
+   compute servers, storage) with power supply systems, air conditioning
+   system, etc.
+
+   Locations can be nested to form a hierarchy.  For example, buildings
+   may be within a site, and a room may be within a building.  The
+   "type" leaf within "location" list is a string used to identify the
+   type of an inventory location, which may be site, equipment room,
+   building, or pole.
+
+   The location list includes a contained-chassis list.  This list
+   references chassis hardware instances that are deployed directly
+   within this spatial location without being mounted inside a rack (for
+   example wall-mounted access points or outdoor optical devices).  Each
+   contained-chassis entry uses ne-ref and component-ref leafrefs
+   pointing to network-element and component records from
+   [I-D.ietf-ivy-network-inventory-yang].
+
+   +--ro locations
+      +--ro location* [id]
+         +--ro id                   string
+         +--ro uuid?                yang:uuid
+         +--ro name?                string
+         +--ro alias?               string
+         +--ro description?         string
+         +--ro type?                string
+         +--ro parent?              -> ../../location/id
+         +--ro contained-chassis* [chassis-id]
+         |     ...
+         +--ro timestamp?           yang:date-and-time
+         +--ro valid-until?         yang:date-and-time
+         +--ro physical-address
+         |     ...
+         +--ro geo-location
+               ...
+
+                     Figure 1: YANG Subtree of Location
+
+3.  Rack
+
+   "racks" represent physical equipment racks in which NEs can be
+   installed, which facilitate device maintenance.  Through "rack-
+   location", each rack can be assigned to a site or a specific location
+   within a site, such as an equipment room.
+
+   A rack is modelled as an independent inventory asset with a reference
+   to a location.  With this design, a rack retains its stable inventory
+   identity when physically moved to another location.
+
+   "racks" defines its own contained-chassis list.  This list documents
+   chassis hardware installed in specific U-slot positions inside this
+   rack.  Each entry uses ne-ref and component-ref to reference
+   corresponding records in [I-D.ietf-ivy-network-inventory-yang].  The
+   key relative-position expresses the U-slot position inside the rack.
+
+   Each rack is assigned a unique ID and a name in the context of a
+   facility, e.g. a site.  A rack may have some specific attributes,
+   such as appearance-related attributes and electricity-related
+   attributes.  The height, depth and width are described by Figure 2
+   (please consider that the door of the rack is facing the user).
+
+   Note: Further discussion is needed to decide whether to separate
+   "racks" from the list of "location".
+
+                                    ----------------      ---
+                                    /|              /|      |
+                                   / |             / |      |
+                                  /  |            /  |      |
+                                 ----|-----------|   |      |
+                                 |   |           |   |      |
+                                 |   |           |   |      |
+                                 |   |           |   |      |
+                                 |   |           |   |      |
+                                 |   |           |   |      |
+                                 |   |           |   |    height
+                                 |   |           |   |      |
+                                 |   |           |   |      |
+                                 |   |           |   |      |
+                                 |   | Door    Q |   |      |
+                                 |   |         Q |   |      |
+                                 |   |           |   |      |
+                                 |   |           |   |      |
+                                 |   |           |   |      |
+                                 |   |           |   |      |
+                                 |   |           |   |      |
+                                 |   |           |   |      |
+                                 |   |           |   |      |
+                                 |   /-----------|----     ---
+                                 |  /            |   /      /
+                                 | /             |  /      depth
+                                 |/              | /      /
+                                 -----------------      ---
+                                 |______width____|
+                                 |               |
+
+                 Figure 2: Height, Width and Depth of Rack
+
+   The rack attributes include:
+
+           +--ro racks
+              +--ro rack* [id]
+                 +--ro id                     string
+                 +--ro rack-class?            identityref
+                 +--ro uuid?                  yang:uuid
+                 +--ro name?                  string
+                 +--ro alias?                 string
+                 +--ro description?           string
+                 +--ro rack-location
+                 |     ...
+                 +--ro contained-chassis* [relative-position]
+                 |     ...
+                 +--ro height?                uint16
+                 +--ro width?                 uint16
+                 +--ro depth?                 uint16
+                 +--ro max-voltage?           uint16
+                 +--ro max-allocated-power?   uint32
+                 +--ro timestamp?             yang:date-and-time
+                 +--ro valid-until?           yang:date-and-time
+
+                       Figure 3: YANG Subtree of Rack
+
+   Max-voltage: the maximum voltage supported by the rack.
+
+4.  Network Inventory Location Tree
+
+   Figure 4 provides an overview of the data model for "ietf-ni-
+   location" module.
+
+         module: ietf-ni-location
+
+           augment /nwi:network-inventory:
+             +--ro locations
+             |  +--ro location* [id]
+             |     +--ro id                   string
+             |     +--ro uuid?                yang:uuid
+             |     +--ro name?                string
+             |     +--ro alias?               string
+             |     +--ro description?         string
+             |     +--ro type?                string
+             |     +--ro parent?              -> ../../location/id
+             |     +--ro contained-chassis* [chassis-id]
+             |     |  +--ro chassis-id       string
+             |     |  +--ro ne-ref?          nwi:ne-ref
+             |     |  +--ro component-ref?   leafref
+             |     +--ro timestamp?           yang:date-and-time
+             |     +--ro valid-until?         yang:date-and-time
+             |     +--ro physical-address
+             |     |  +--ro address?        string
+             |     |  +--ro postal-code?    string
+             |     |  +--ro state?          string
+             |     |  +--ro city?           string
+             |     |  +--ro country-code?   string
+             |     +--ro geo-location
+             |        +--ro reference-frame
+             |        |  +--ro alternate-system?    string
+             |        |  |       {alternate-systems}?
+             |        |  +--ro astronomical-body?   string
+             |        |  +--ro geodetic-system
+             |        |     +--ro geodetic-datum?    string
+             |        |     +--ro coord-accuracy?    decimal64
+             |        |     +--ro height-accuracy?   decimal64
+             |        +--ro (location)?
+             |        |  +--:(ellipsoid)
+             |        |  |  +--ro latitude?    decimal64
+             |        |  |  +--ro longitude?   decimal64
+             |        |  |  +--ro height?      decimal64
+             |        |  +--:(cartesian)
+             |        |     +--ro x?           decimal64
+             |        |     +--ro y?           decimal64
+             |        |     +--ro z?           decimal64
+             |        +--ro velocity
+             |        |  +--ro v-north?   decimal64
+             |        |  +--ro v-east?    decimal64
+             |        |  +--ro v-up?      decimal64
+             |        +--ro timestamp?         yang:date-and-time
+             |        +--ro valid-until?       yang:date-and-time
+             +--ro racks
+                +--ro rack* [id]
+                   +--ro id                     string
+                   +--ro rack-class?            identityref
+                   +--ro uuid?                  yang:uuid
+                   +--ro name?                  string
+                   +--ro alias?                 string
+                   +--ro description?           string
+                   +--ro rack-location
+                   |  +--ro location-ref?    ni-location-ref
+                   |  +--ro row-number?      uint32
+                   |  +--ro column-number?   uint32
+                   +--ro contained-chassis* [relative-position]
+                   |  +--ro relative-position    uint8
+                   |  +--ro ne-ref?              nwi:ne-ref
+                   |  +--ro component-ref?       leafref
+                   +--ro height?                uint16
+                   +--ro width?                 uint16
+                   +--ro depth?                 uint16
+                   +--ro max-voltage?           uint16
+                   +--ro max-allocated-power?   uint32
+                   +--ro timestamp?             yang:date-and-time
+                   +--ro valid-until?           yang:date-and-time
+
+            Figure 4: Network Inventory Location Tree Structure
+
+5.  YANG Data model for Network Inventory Location
+
+   The "ietf-ni-location" module uses types defined in [RFC9911],
+   [RFC9179], and [I-D.ietf-ivy-network-inventory-yang].
+
+   <CODE BEGINS> file "ietf-ni-location@2026-11-06.yang"
+   module ietf-ni-location {
+     yang-version 1.1;
+     namespace "urn:ietf:params:xml:ns:yang:ietf-ni-location";
+     prefix nilo;
+
+     import ietf-yang-types {
+       prefix yang;
+       reference
+         "RFC 9911: Common YANG Data Types";
+     }
+     import ietf-network-inventory {
+       prefix nwi;
+       reference
+         "RFCAAAA: A YANG Data Model for Network Inventory";
+     }
+     import ietf-geo-location {
+       prefix geo;
+       reference
+         "RFC 9179: A YANG Grouping for Geographic Locations";
+     }
+
+     organization
+       "IETF Network Inventory YANG (ivy) Working Group";
+     contact
+       "WG Web:   https://datatracker.ietf.org/wg/ivy
+        WG List:  IVY <mailto:ivy@ietf.org>
+
+        Editor: Bo Wu
+             <lana.wubo@huawei.com>
+        Editor: Sergio Belotti
+             <s.belotti.ietf@gmail.com>
+        Editor: Jean-Francois Bouquier
+             <jeff.bouquier@vodafone.com>
+        Editor: Fabio Peruzzini
+             <fabio.peruzzini@fibercop.com>
+        Editor: Phil Bedard
+             <phbedard@cisco.com>";
+     description
+       "This module defines a YANG model for Network Inventory
+        location.
+
+        Copyright (c) 2026 IETF Trust and the persons
+        identified as authors of the code.  All rights reserved.
+
+        Redistribution and use in source and binary forms, with or
+        without modification, is permitted pursuant to, and subject
+        to the license terms contained in, the Revised BSD License
+        set forth in Section 4.c of the IETF Trust's Legal Provisions
+        Relating to IETF Documents
+        (https://trustee.ietf.org/license-info).
+
+
+        The key words 'MUST', 'MUST NOT', 'REQUIRED', 'SHALL', 'SHALL
+        NOT', 'SHOULD', 'SHOULD NOT', 'RECOMMENDED', 'NOT RECOMMENDED',
+        'MAY', and 'OPTIONAL' in this document are to be interpreted as
+        described in BCP 14 (RFC 2119) (RFC 8174) when, and only when,
+        they appear in all capitals, as shown here.
+
+        This version of this YANG module is part of RFC XXXX; see
+        the RFC itself for full legal notices.";
+
+     revision 2026-11-06 {
+       description
+         "Initial version";
+       reference
+         "RFC XXXX: A YANG Data Model for Network Inventory location.";
+       //RFC Editor: Please replace XXXX with actual RFC number,
+       //update date information and remove this note
+     }
+
+     /* Identities */
+     /* Identities for rack classification */
+
+     identity rack-class-type {
+       description
+         "Base identity for generic rack classification based on
+          physical security characteristics. This identity is
+          designed to be extended by regional, operator, or
+          vendor-specific rack classes. It provides security
+          metadata for rack cabinets indicating whether access
+          requires a key or credential managed under a security
+          process.";
+     }
+
+     identity rack-standard {
+       base rack-class-type;
+       description
+         "Standard general-purpose rack. Access to the rack
+          does not require a key or credential managed through
+          a security process.";
+     }
+
+     identity rack-secure-baseline {
+       base rack-class-type;
+       description
+         "Lockable rack. Access requires a key or credential
+          managed through the operator's security process.
+          The specific type is deployment-specific, and may
+          include a mechanical key, electronic card, or lock
+          code. Finer security class types are defined via
+          derived identities.";
+     }
+
+     /* Typedef */
+
+     typedef ni-location-ref {
+       type leafref {
+         path "/nwi:network-inventory/nilo:locations/nilo:location"
+            + "/nilo:id";
+       }
+       description
+         "This type is used by data models that need to reference
+          network inventory location.";
+     }
+
+     /* Grouping */
+
+     augment "/nwi:network-inventory" {
+       description
+         "Provides location and rack information for
+          network inventory.";
+       container locations {
+         config false;
+         description
+           "Container for the location information.";
+         list location {
+           key "id";
+           description
+             "List of locations within the network. The 'id' leaf is the
+              key and MUST be unique across all location entries; it is
+              not scoped to the parent location. Short human-readable
+              labels may be used, but they must be qualified when they
+              would collide under different parents.
+              The 'name' node is for display and has no global uniqueness
+              requirement.";
+           leaf id {
+             type string;
+             description
+               "An identifier of the location, globally unique.";
+           }
+           uses nwi:basic-common-entity-attributes;
+           leaf type {
+             type string;
+             description
+               "The type of network inventory location, e.g.
+                equipment room, building, or site.
+                This allows operators to flexibly define custom location
+                types (e.g., 'building', 'room', 'roof') based on their
+                specific network scenarios without requiring model
+                extensions. String-based types enable dynamic adaptation
+                to heterogeneous organizational naming conventions.
+                Operators are advised to maintain a controlled
+                vocabulary for these values to avoid inconsistent
+                spellings and free-text variants.";
+           }
+           leaf parent {
+             type leafref {
+               path "../../location/id";
+             }
+             description
+               "The identifier of the location that physically contains
+                this location.";
+           }
+           list contained-chassis {
+             key "chassis-id";
+             description
+               "Chassis directly deployed in this location without a
+                rack. chassis-id is a location-local identifier used to
+                distinguish chassis instances within this location.
+                It is not a global chassis identifier";
+             leaf chassis-id {
+               type string;
+               description
+                 "Unique identifier for this chassis instance local
+                  to the containing location.";
+             }
+             uses nwi:component-ref;
+           }
+           leaf timestamp {
+             type yang:date-and-time;
+             description
+               "Timestamp when the location was last updated.";
+           }
+           leaf valid-until {
+             type yang:date-and-time;
+             description
+               "The timestamp for which this location is valid until.
+                If unspecified, the location has no specific
+                expiration time.";
+           }
+           container physical-address {
+             description
+               "Top-level container for the physical address.";
+             leaf address {
+               type string;
+               description
+                 "Specifies an address (number and street).";
+             }
+             leaf postal-code {
+               type string;
+               description
+                 "Specifies a postal code.";
+             }
+             leaf state {
+               type string;
+               description
+                 "Specifies a state. This leaf can also be
+                  used to describe a region for a country that
+                  does not have states.";
+             }
+             leaf city {
+               type string;
+               description
+                 "Specifies a city.";
+             }
+             leaf country-code {
+               type string {
+                 pattern '[A-Z]{2}';
+               }
+               description
+                 "Specifies a country.
+                  Expressed as ISO ALPHA-2 code.";
+             }
+           }
+           uses geo:geo-location;
+         }
+       }
+       container racks {
+         config false; // Enforce Read-Only
+         description
+           "Top-level container for the list of racks.";
+         list rack {
+           key "id";
+           description
+             "List of racks within the inventory location (e.g., in an
+              equipment room). A rack is an inventory asset in its own
+              right, not a subtype of location. it references the
+              location where it is placed via location-ref.
+              Rack-internal chassis positioning uses relative-position
+              (e.g., U-slot), reflecting the rack as a physical container";
+           leaf id {
+             type string;
+             description
+               "An identifier that uniquely identifies the rack.";
+           }
+           leaf rack-class {
+             type identityref {
+               base rack-class-type;
+             }
+             description
+               "Classification of the rack for physical-security
+                  unlock process.";
+           }
+           uses nwi:basic-common-entity-attributes;
+           container rack-location {
+             description
+               "The location information of the rack, which comprises
+                the location reference, row number, and column number.";
+             leaf location-ref {
+               type ni-location-ref;
+               description
+                 "Reference to the location where this rack is placed.";
+             }
+             leaf row-number {
+               type uint32;
+               description
+                 "Identifies the row within the location where
+                  the rack is located.";
+             }
+             leaf column-number {
+               type uint32;
+               description
+                 "Identifies the column within the location where
+                  the rack is located.";
+             }
+           }
+           list contained-chassis {
+             key "relative-position";
+             description
+               "The list of chassis within a rack. relative-position
+                (e.g., U-slot) locates the chassis within this rack.";
+             leaf relative-position {
+               type uint8;
+               description
+                 "Relative position (e.g., U-slot) of chassis within
+                  the rack.";
+             }
+             uses nwi:component-ref;
+           }
+           leaf height {
+             type uint16;
+             units "millimeter";
+             description
+               "Physical height of the rack.";
+           }
+           leaf width {
+             type uint16;
+             units "millimeter";
+             description
+               "Physical width of the rack.";
+           }
+           leaf depth {
+             type uint16;
+             units "millimeter";
+             description
+               "Physical depth of the rack.";
+           }
+           leaf max-voltage {
+             type uint16;
+             units "volt";
+             description
+               "The maximum voltage supported by the rack.";
+           }
+           leaf max-allocated-power {
+             type uint32;
+             units "watts";
+             description
+               "The maximum allocated power for the rack.";
+           }
+           leaf timestamp {
+             type yang:date-and-time;
+             description
+               "Timestamp when the rack information was last updated.";
+           }
+           leaf valid-until {
+             type yang:date-and-time;
+             description
+               "The timestamp for which this rack is valid until.
+                If unspecified, the rack has no specific
+                expiration time.";
+           }
+         }
+       }
+     }
+   }
+   <CODE ENDS>
+
+6.  Operational Considerations
+
+   This model complements [I-D.ietf-ivy-network-inventory-yang] to
+   enable operators to associate inventory items with physical location
+   context.  It supports operational workflows such as fault
+   localization, site capacity planning, and physical asset verification
+   by querying location-to-asset and asset-to-location relationships.
+
+   For a given location data, the authoritative management system (e.g.,
+   a network controller) maintains the data and serves as its source of
+   truth.  Location records can be populated by automated tooling
+   including RFID (Radio Frequency
+   IDentification) and geolocation services, or via manual entry through
+   the authoritative system’s interfaces.  External management
+   applications consume this data as operational state using YANG-based
+   management protocols, such as NETCONF or RESTCONF, for retrieval
+   operations only.  The mechanisms for manual configuration of these
+   location records within the authoritative system are outside the
+   scope of this document.
+
+   In large-scale inventories containing numerous network elements and
+   components, querying location associations can impose a load on the
+   server.  Mechanisms such as RESTCONF or NETCONF pagination should be
+   utilized for queries involving large result sets.
+
+   Each location record includes a timestamp for the last update, plus
+   an optional valid-until leaf that sets an expiration for the record’s
+   validity.  Before relying on a location record for field dispatch or
+   network planning, consumers SHOULD confirm that either a physical
+   address or geo-location is provided, and that valid-until is either
+   omitted or holds a future time.  Once valid-until has elapsed, the
+   location record MUST be considered stale and MUST NOT be used for
+   operational decisions.
+
+   Intent-based configuration of location information is outside the
+   scope of this document.
+
+7.  Security Considerations
+
+   This section is modeled after the template described in Section 3.7.1
+   of [RFC9907].
+
+   The "ietf-ni-location" YANG module defines a data model that is
+   designed to be accessed via YANG-based management protocols, such as
+   Network Configuration Protocol (NETCONF) [RFC6241] and RESTCONF
+   [RFC8040].  These YANG-based management protocols (1) have to use a
+   secure transport layer (e.g., Secure Shell (SSH) [RFC6242], TLS
+   [RFC9846], and QUIC [RFC9000]) and (2) have to use mutual
+   authentication (e.g., for SSH, the SSH Authentication Protocol
+   [RFC4252]).
+
+   The Network Configuration Access Control Model (NACM) [RFC8341]
+   provides the means to restrict access for particular NETCONF or
+   RESTCONF users to a preconfigured subset of all available NETCONF or
+   RESTCONF protocol operations and content.
+
+   Some of the readable data nodes in this YANG module may be considered
+   sensitive or vulnerable in some network environments.  It is thus
+   important to control read access (e.g., via get, get-config, or
+   notification) to these data nodes.  Specifically, the following
+   subtrees and data nodes have particular sensitivities/
+   vulnerabilities:
+
+   "/nwi:network-inventory/nilo:locations": This subtree reports
+   physical deployment information including facility structures (sites,
+   buildings, rooms), and optionally geographic coordinates.
+
+   "/nwi:network-inventory/nilo:racks": This subtree reports rack
+   physical attributes (dimensions, power capacity, security
+   classification).
+
+   Both subtrees reference network elements and components by their
+   inventory identifiers (ne-id, component-id).  Uncontrolled disclosure
+   may:
+
+   *  Enable association of inventory identifiers with physical facility
+      structures and geographic coordinates
+
+   *  Reveal facility layouts, equipment density, and rack physical
+      security characteristics when combined with other network data
+
+   *  Expose precise geographic coordinates (when configured), which may
+      facilitate physical location identification
+
+   *  Indicate physical protection levels through rack security
+      classifications
+
+   The "ietf-ni-location" YANG module augments the base network
+   inventory model defined in [I-D.ietf-ivy-network-inventory-yang].
+   All security considerations specified in the base model apply to this
+   extension module.
+
+8.  IANA Considerations
+
+   IANA is requested to register the following URI in the "ns" registry
+   within the "IETF XML Registry" group [RFC3688]:
+
+   URI:  urn:ietf:params:xml:ns:yang:ietf-ni-location
+   Registrant Contact:  The IESG.
+   XML:  N/A; the requested URI is an XML namespace.
+
+   IANA is requested to register the following YANG module in the "YANG
+   Module Names" registry [RFC6020] within the "YANG Parameters"
+   registry group.
+
+   Name:  ietf-ni-location
+   Maintained by IANA?  N
+   Namespace:  urn:ietf:params:xml:ns:yang:ietf-ni-location
+   Prefix:  nilo
+   Reference:  RFC XXXX
+
+9.  References
+
+9.1.  Normative References
+
+   [I-D.ietf-ivy-network-inventory-yang]
+              Yu, C., Belotti, S., Bouquier, J., Peruzzini, F., Bedard,
+              P., and I. Busi, "A Base YANG Data Model for Network
+              Inventory", Work in Progress, Internet-Draft, draft-ietf-
+              ivy-network-inventory-yang-22, 10 December 2026,
+              <https://datatracker.ietf.org/doc/html/draft-ietf-ivy-
+              network-inventory-yang-22>.
+
+   [RFC3688]  Mealling, M., "The IETF XML Registry", BCP 81, RFC 3688,
+              DOI 10.17487/RFC3688, January 2004,
+              <https://www.rfc-editor.org/rfc/rfc3688>.
+
+   [RFC6020]  Bjorklund, M., Ed., "YANG - A Data Modeling Language for
+              the Network Configuration Protocol (NETCONF)", RFC 6020,
+              DOI 10.17487/RFC6020, October 2010,
+              <https://www.rfc-editor.org/rfc/rfc6020>.
+
+   [RFC6241]  Enns, R., Ed., Bjorklund, M., Ed., Schoenwaelder, J., Ed.,
+              and A. Bierman, Ed., "Network Configuration Protocol
+              (NETCONF)", RFC 6241, DOI 10.17487/RFC6241, June 2011,
+              <https://www.rfc-editor.org/rfc/rfc6241>.
+
+   [RFC7950]  Bjorklund, M., Ed., "The YANG 1.1 Data Modeling Language",
+              RFC 7950, DOI 10.17487/RFC7950, August 2016,
+              <https://www.rfc-editor.org/rfc/rfc7950>.
+
+   [RFC8040]  Bierman, A., Bjorklund, M., and K. Watsen, "RESTCONF
+              Protocol", RFC 8040, DOI 10.17487/RFC8040, January 2017,
+              <https://www.rfc-editor.org/rfc/rfc8040>.
+
+   [RFC8341]  Bierman, A. and M. Bjorklund, "Network Configuration
+              Access Control Model", STD 91, RFC 8341,
+              DOI 10.17487/RFC8341, March 2018,
+              <https://www.rfc-editor.org/rfc/rfc8341>.
+
+   [RFC9179]  Hopps, C., "A YANG Grouping for Geographic Locations",
+              RFC 9179, DOI 10.17487/RFC9179, February 2022,
+              <https://www.rfc-editor.org/rfc/rfc9179>.
+
+   [RFC9911]  Schönwälder, J., Ed., "Common YANG Data Types", RFC 9911,
+              DOI 10.17487/RFC9911, December 2025,
+              <https://www.rfc-editor.org/rfc/rfc9911>.
+
+9.2.  Informative References
+
+   [I-D.ietf-ccamp-network-inventory-yang]
+              Yu, C., Belotti, S., Bouquier, J., Peruzzini, F., and P.
+              Bedard, "A YANG Data Model for Network Hardware
+              Inventory", Work in Progress, Internet-Draft, draft-ietf-
+              ccamp-network-inventory-yang-02, 9 July 2023,
+              <https://datatracker.ietf.org/doc/html/draft-ietf-ccamp-
+              network-inventory-yang-02>.
+
+   [RFC4252]  Ylonen, T. and C. Lonvick, Ed., "The Secure Shell (SSH)
+              Authentication Protocol", RFC 4252, DOI 10.17487/RFC4252,
+              January 2006, <https://www.rfc-editor.org/rfc/rfc4252>.
+
+   [RFC6242]  Wasserman, M., "Using the NETCONF Protocol over Secure
+              Shell (SSH)", RFC 6242, DOI 10.17487/RFC6242, June 2011,
+              <https://www.rfc-editor.org/rfc/rfc6242>.
+
+   [RFC8340]  Bjorklund, M. and L. Berger, Ed., "YANG Tree Diagrams",
+              BCP 215, RFC 8340, DOI 10.17487/RFC8340, March 2018,
+              <https://www.rfc-editor.org/rfc/rfc8340>.
+
+   [RFC8792]  Watsen, K., Auerswald, E., Farrel, A., and Q. Wu,
+              "Handling Long Lines in Content of Internet-Drafts and
+              RFCs", RFC 8792, DOI 10.17487/RFC8792, June 2020,
+              <https://www.rfc-editor.org/rfc/rfc8792>.
+
+   [RFC9000]  Iyengar, J., Ed. and M. Thomson, Ed., "QUIC: A UDP-Based
+              Multiplexed and Secure Transport", RFC 9000,
+              DOI 10.17487/RFC9000, May 2021,
+              <https://www.rfc-editor.org/rfc/rfc9000>.
+
+   [RFC9846]  Rescorla, E., "The Transport Layer Security (TLS) Protocol
+              Version 1.3", RFC 9846, DOI 10.17487/RFC9846, July 2026,
+              <https://www.rfc-editor.org/rfc/rfc9846>.
+
+   [RFC9907]  Bierman, A., Boucadair, M., Ed., and Q. Wu, "Guidelines
+              for Authors and Reviewers of Documents Containing YANG
+              Data Models", BCP 216, RFC 9907, DOI 10.17487/RFC9907,
+              March 2026, <https://www.rfc-editor.org/rfc/rfc9907>.
+
+Appendix A.  Examples
+
+   This section provides example usages of the Network Inventory
+   Location model for two common deployment scenarios: a non-rack-
+   mounted Access Point and a distributed multi-chassis network element.
+
+A.1.  Non-Rack Deployment: Access Point
+
+   This example illustrates a campus deployment scenario where a WLAN
+   Access Point (AP) is mounted directly to a ceiling without a rack
+   enclosure.  The AP is modeled as a chassis directly contained by the
+   location, using the location's contained-chassis list.  Its chassis-
+   id is a location-local key,
+
+   The location hierarchy is as follows:
+
+   Site: Foo-Enterprise-Campus
+   └── Building: Building-A
+       └── Floor: Floor-2
+           └── Room: Corridor-East (corridor area)
+               └── AP directly ceiling-mounted (no rack)
+
+   The following shows the location data instance:
+
+   =============== NOTE: '\' line wrapping per RFC 8792 ================
+
+   {
+     "ietf-network-inventory:network-inventory": {
+       "ietf-ni-location:locations": {
+         "location": [
+           {
+             "id": "Foo-Enterprise-Campus",
+             "uuid": "550e8400-e29b-41d4-a716-446655440000",
+             "name": "Foo Enterprise Campus",
+             "type": "site",
+             "timestamp": "2026-01-15T08:30:00Z",
+             "physical-address": {
+               "address": "123 Foo Street",
+               "postal-code": "12345",
+               "state": "Foo-State",
+               "city": "Foo-City",
+               "country-code": "ZZ"
+             },
+             "geo-location": {
+               "reference-frame": {
+                 "astronomical-body": "earth",
+                 "geodetic-system": {
+                   "geodetic-datum": "wgs-84",
+                   "coord-accuracy": "50.0",
+                   "height-accuracy": "10.0"
+                 }
+               },
+               "latitude": "12.3456",
+               "longitude": "78.9012",
+               "height": "100.0"
+             }
+           },
+           {
+             "id": "Foo-Enterprise-Campus--Building-A",
+             "uuid": "550e8400-e29b-41d4-a716-446655440001",
+             "name": "Building A",
+             "type": "building",
+             "parent": "Foo-Enterprise-Campus",
+             "timestamp": "2026-01-15T08:30:00Z"
+           },
+           {
+             "id": "Foo-Enterprise-Campus--Building-A--Floor-2",
+             "uuid": "550e8400-e29b-41d4-a716-446655440002",
+             "name": "Floor 2",
+             "type": "floor",
+             "parent": "Foo-Enterprise-Campus--Building-A",
+             "timestamp": "2026-01-15T08:30:00Z"
+           },
+           {
+             "id": "Foo-Enterprise-Campus--Building-A--Floor-2--\
+                                                         Corridor-East",
+             "uuid": "550e8400-e29b-41d4-a716-446655440003",
+             "name": "East Corridor",
+             "alias": "Corridor-2F-East",
+             "description": "East corridor on Floor 2, AP deployment \
+                                                                  area",
+             "type": "corridor",
+             "parent": "Foo-Enterprise-Campus--Building-A--Floor-2",
+             "timestamp": "2026-01-15T08:30:00Z",
+             "valid-until": "2030-12-31T23:59:59Z",
+             "contained-chassis": [
+               {
+                 "chassis-id": "1",
+                 "ne-ref": "NE-Corridor-East-AP-01",
+                 "component-ref": "chassis-1"
+               }
+             ]
+           }
+         ]
+       },
+       "ietf-ni-location:racks": {
+         "rack": []
+       }
+     }
+   }
+
+A.2.  Distributed Multi-Chassis Network Element
+
+   This example illustrates a distributed deployment where a single
+   logical network element (NE-1, a stack switch) spans multiple racks.
+   The three chassis of the stack switch are located in adjacent racks
+   within the same telecommunications room, interconnected via stacking
+   cables.  The location hierarchy is as follows:
+
+   Site: Foo-DC
+   └── Location: Room-101 (Telecom Room 101)
+       ├── Rack: Rack-101-A
+       │   └── U10: NE-1 chassis-1 (Master switch)
+       ├── Rack: Rack-101-B
+       │   └── U15: NE-1 chassis-2 (Stack member)
+       └── Rack: Rack-101-C
+           └── U20: NE-1 chassis-3 (Stack member)
+
+   The following shows the location data instance:
+
+   {
+     "ietf-network-inventory:network-inventory": {
+       "ietf-ni-location:locations": {
+         "location": [
+           {
+             "id": "Foo-DC",
+             "uuid": "550e8400-e29b-41d4-a716-446655440000",
+             "name": "Foo Data Center",
+             "type": "site",
+             "timestamp": "2026-01-15T08:00:00Z"
+           },
+           {
+             "id": "Foo-DC--Room-101",
+             "uuid": "550e8400-e29b-41d4-a716-446655440001",
+             "name": "Telecom Room 101",
+             "type": "room",
+             "parent": "Foo-DC",
+             "timestamp": "2026-01-15T08:00:00Z"
+           }
+         ]
+       },
+       "ietf-ni-location:racks": {
+         "rack": [
+           {
+             "id": "Rack-101-A",
+             "uuid": "660e8400-e29b-41d4-a716-446655440010",
+             "name": "Rack A Room 101",
+             "rack-class": "rack-standard",
+             "rack-location": {
+               "location-ref": "Foo-DC--Room-101",
+               "row-number": 1,
+               "column-number": 1
+             },
+             "height": 2200,
+             "width": 600,
+             "depth": 1200,
+             "max-voltage": 240,
+             "max-allocated-power": 8000,
+             "contained-chassis": [
+               {
+                 "relative-position": 10,
+                 "ne-ref": "NE-1",
+                 "component-ref": "chassis-1"
+               }
+             ],
+             "timestamp": "2026-01-15T10:00:00Z",
+             "valid-until": "2028-01-15T10:00:00Z"
+           },
+           {
+             "id": "Rack-101-B",
+             "uuid": "660e8400-e29b-41d4-a716-446655440011",
+             "name": "Rack B Room 101",
+             "rack-class": "rack-standard",
+             "rack-location": {
+               "location-ref": "Foo-DC--Room-101",
+               "row-number": 1,
+               "column-number": 2
+             },
+             "height": 2200,
+             "width": 600,
+             "depth": 1200,
+             "max-voltage": 240,
+             "max-allocated-power": 8000,
+             "contained-chassis": [
+               {
+                 "relative-position": 15,
+                 "ne-ref": "NE-1",
+                 "component-ref": "chassis-2"
+               }
+             ],
+             "timestamp": "2026-01-15T10:00:00Z",
+             "valid-until": "2028-01-15T10:00:00Z"
+           },
+           {
+             "id": "Rack-101-C",
+             "uuid": "660e8400-e29b-41d4-a716-446655440012",
+             "name": "Rack C Room 101",
+             "rack-class": "rack-standard",
+             "rack-location": {
+               "location-ref": "Foo-DC--Room-101",
+               "row-number": 1,
+               "column-number": 3
+             },
+             "height": 2200,
+             "width": 600,
+             "depth": 1200,
+             "max-voltage": 240,
+             "max-allocated-power": 8000,
+             "contained-chassis": [
+               {
+                 "relative-position": 20,
+                 "ne-ref": "NE-1",
+                 "component-ref": "chassis-3"
+               }
+             ],
+             "timestamp": "2026-01-15T10:00:00Z",
+             "valid-until": "2028-01-15T10:00:00Z"
+           }
+         ]
+       }
+     }
+   }
+
+Acknowledgments
+
+   The authors would like to thank the authors and contributors of
+   [I-D.ietf-ccamp-network-inventory-yang] to trigger this work.  During
+   the discussion of base Network Inventory (NI) model, it is agreed
+   that the definition of the equipment room and rack can be a separate
+   location model and support manual configuration, while the NI model
+   aggregates the inventory data of the Network Elements (NEs) on the
+   network.
+
+   The authors wish to thank Mohamed Boucadair and many others for their
+   helpful comments and suggestions.
+
+Contributors
+
+   Italo Busi
+   Huawei Technologies
+   Email: italo.busi@huawei.com
+
+
+   Chaode Yu
+   Huawei
+   Email: yuchaode@huawei.com
+
+
+Authors' Addresses
+
+   Bo Wu
+   Huawei
+   Email: lana.wubo@huawei.com
+
+
+   Sergio Belotti
+   Nokia
+   Email: s.belotti.ietf@gmail.com
+
+
+   Jean-Francois Bouquier
+   Vodafone
+   Email: jeff.bouquier@vodafone.com
+
+
+   Fabio Peruzzini
+   FiberCop
+   Email: fabio.peruzzini@fibercop.com
+
+
+   Phil Bedard
+   Cisco
+   Email: phbedard@cisco.com
